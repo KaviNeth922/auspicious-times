@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="si" data-lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Sovereign Engagement Matrix & Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Abhaya+Libre:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+/* ═══ FOUNDATION ═══ */
+:root {
+  --bg-page:      #04070d;
+  --bg-card:      rgba(13,20,33,0.7);
+  --bg-surface:   #0d1421;
+  --bg-hover:     rgba(18,27,45,0.9);
+  --border:       rgba(255,255,255,0.08);
+  --border-foc:   rgba(255,255,255,0.2);
+  --text-primary: #f8fafc;
+  --text-muted:   #94a3b8;
+  --c-gold:   #fbbf24;
+  --c-sky:    #38bdf8;
+  --c-green:  #34d399;
+  --c-rose:   #fb7185;
+  --font-si: 'Noto Sans Sinhala', system-ui, sans-serif;
+  --font-d:  'Playfair Display', 'Abhaya Libre', Georgia, serif;
+  --font-ui: 'Inter', system-ui, sans-serif;
+  --r-card: 18px;
+  --ease: cubic-bezier(0.4,0,0.2,1);
+  /* Mobile safe spacing */
+  --page-px: clamp(14px, 4vw, 24px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg-page);
+  background-image:
+    radial-gradient(circle at 15% 8%,  rgba(56,189,248,0.07) 0%,transparent 42%),
+    radial-gradient(circle at 85% 92%, rgba(251,191,36,0.06) 0%,transparent 42%),
+    radial-gradient(circle at 50% 50%, rgba(251,113,133,0.03) 0%,transparent 60%);
+  color:var(--text-primary);
+  font-family:var(--font-si);
+  padding:16px var(--page-px) 60px;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  /* Prevent horizontal overflow on mobile */
+  overflow-x:hidden;
+  width:100%;
+}
+
+/* ─── BILINGUAL ─── */
+[data-lang="si"] .en{display:none!important;}
+[data-lang="en"] .si{display:none!important;}
+
+/* ─── LAYOUT ─── */
+.container{
+  max-width:1200px;
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  width:100%;
+}
+
+/* ─── TOP BAR ─── */
+.top-bar{
+  display:flex;
+  justify-content:flex-end;
+  position:sticky;
+  top:10px;
+  z-index:100;
+}
+.lang-toggle{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,0.06);backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--border);color:var(--text-primary);
+  /* Larger tap target on mobile */
+  padding:10px 18px;border-radius:100px;
+  font-family:var(--font-ui);font-size:12px;font-weight:600;cursor:pointer;
+  transition:all 0.25s var(--ease);
+  box-shadow:0 4px 16px rgba(0,0,0,0.25);
+  min-height:44px; /* iOS tap target */
+  touch-action:manipulation;
+}
+.lang-toggle:hover{background:rgba(255,255,255,0.1);border-color:var(--border-foc);}
+.lang-toggle:active{transform:scale(0.96);}
+
+/* ─── HEADER ─── */
+.hdr{
+  text-align:center;
+  padding:24px 0 20px;
+  border-bottom:1px solid var(--border);
+  position:relative;
+}
+.hdr::after{
+  content:'';position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);
+  width:80px;height:2px;
+  background:linear-gradient(90deg,transparent,var(--c-sky),transparent);
+}
+.eyebrow-tag{
+  display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:100px;
+  background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.2);
+  color:var(--c-green);font-size:10px;font-weight:700;
+  letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;
+  font-family:var(--font-ui);
+}
+.hdr h1{
+  font-family:var(--font-d);
+  /* Fluid type: min 22px → max 44px */
+  font-size:clamp(22px, 5.5vw, 44px);
+  color:var(--c-sky);margin-bottom:10px;line-height:1.2;
+  /* Prevent overflow on narrow screens */
+  word-break:break-word;
+  hyphens:auto;
+}
+.hdr p{
+  color:var(--text-muted);
+  font-size:clamp(12px, 2vw, 14px);
+  max-width:600px;margin:0 auto;line-height:1.75;
+}
+
+/* ─── SELECTOR CARD ─── */
+.selector-card{
+  background:var(--bg-card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--border);border-radius:var(--r-card);padding:16px;
+  display:flex;flex-direction:column;gap:12px;
+}
+.selector-title{
+  font-size:10px;text-transform:uppercase;color:var(--text-muted);
+  letter-spacing:0.1em;font-weight:700;font-family:var(--font-ui);
+  display:flex;align-items:center;gap:8px;
+}
+.btn-group{
+  display:grid;
+  /* 3 cols on ≥400px, 1 col on very small */
+  grid-template-columns:repeat(3, 1fr);
+  gap:8px;
+  width:100%;
+}
+@media(max-width:340px){
+  .btn-group{grid-template-columns:1fr;}
+}
+.m-btn{
+  background:var(--bg-surface);border:1px solid var(--border);
+  color:var(--text-muted);
+  /* Tall enough to tap comfortably */
+  padding:12px 8px;min-height:64px;
+  border-radius:12px;cursor:pointer;
+  font-family:var(--font-si);font-size:12px;font-weight:500;
+  transition:all 0.25s var(--ease);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  text-align:center;line-height:1.4;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  width:100%;
+}
+.m-btn:hover{border-color:var(--border-foc);color:var(--text-primary);}
+.m-btn.active{transform:translateY(-2px);}
+#btn-m1.active{background:rgba(56,189,248,0.13);border-color:var(--c-sky);color:var(--c-sky);box-shadow:0 0 20px -6px var(--c-sky);}
+#btn-m2.active{background:rgba(251,191,36,0.13);border-color:var(--c-gold);color:var(--c-gold);box-shadow:0 0 20px -6px var(--c-gold);}
+#btn-m3.active{background:rgba(251,113,133,0.13);border-color:var(--c-rose);color:var(--c-rose);box-shadow:0 0 20px -6px var(--c-rose);}
+.btn-rank{font-size:9px;font-weight:700;letter-spacing:0.08em;font-family:var(--font-ui);text-transform:uppercase;opacity:0.7;}
+.btn-label{font-size:12px;}
+
+/* ─── METRICS ROW ─── */
+.metrics-row{
+  display:grid;
+  /* 2-col always, 4-col from 500px */
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+@media(min-width:500px){
+  .metrics-row{grid-template-columns:repeat(4,1fr);}
+}
+.metric-box{
+  background:var(--bg-card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--border);
+  padding:14px 10px;border-radius:14px;text-align:center;
+  transition:border-color 0.35s ease;
+}
+.metric-val{
+  font-family:var(--font-d);
+  font-size:clamp(14px, 3vw, 18px);
+  color:var(--text-primary);margin-bottom:5px;line-height:1.3;
+  word-break:break-word;
+}
+.metric-lbl{font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;font-family:var(--font-ui);}
+
+/* ─── SECTION LABEL ─── */
+.section-label{display:flex;align-items:center;gap:12px;}
+.section-label-text{
+  font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;
+  font-family:var(--font-ui);color:var(--text-muted);white-space:nowrap;
+  display:flex;align-items:center;gap:6px;
+}
+.section-label-line{flex:1;height:1px;background:var(--border);}
+
+/* ─── CARDS ─── */
+.card{
+  background:var(--bg-card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--border);border-radius:var(--r-card);
+  padding:clamp(16px, 4vw, 26px);
+  box-shadow:0 8px 32px rgba(0,0,0,0.22);
+  position:relative;overflow:hidden;
+  transition:border-color 0.3s ease,box-shadow 0.3s ease;
+  /* Prevent card overflow */
+  width:100%;min-width:0;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--card-accent,var(--c-sky)),transparent);
+}
+.card-title{
+  font-size:11px;font-weight:700;color:var(--c-sky);
+  margin-bottom:18px;
+  display:flex;align-items:center;gap:8px;font-family:var(--font-ui);
+  text-transform:uppercase;letter-spacing:0.06em;
+  flex-wrap:wrap;
+}
+
+/* ─── TWO-COL GRID (stacks on mobile) ─── */
+.main-grid{
+  display:grid;
+  grid-template-columns:1fr; /* single col on mobile */
+  gap:20px;
+}
+@media(min-width:960px){
+  .main-grid{grid-template-columns:1.35fr 1fr;}
+}
+
+/* ─── GANTT ─── */
+.gantt-container{display:flex;flex-direction:column;gap:10px;}
+.gantt-row{
+  display:flex;flex-direction:column;gap:8px;
+  background:rgba(0,0,0,0.15);
+  padding:10px 12px;border-radius:10px;border:1px solid var(--border);
+}
+@media(min-width:520px){
+  .gantt-row{
+    display:grid;
+    grid-template-columns:140px 1fr;
+    align-items:center;gap:10px;
+  }
+}
+.gantt-label{font-size:12px;font-weight:600;color:var(--text-primary);}
+.gantt-bar-wrapper{position:relative;background:rgba(255,255,255,0.04);height:24px;border-radius:6px;overflow:hidden;}
+.gantt-bar{
+  position:absolute;height:100%;display:flex;align-items:center;
+  padding-left:8px;font-size:10px;font-weight:700;color:#000;
+  border-radius:6px;transition:width 0.55s var(--ease),left 0.55s var(--ease);
+  white-space:nowrap;
+}
+
+/* ─── PROTOCOLS ─── */
+.protocol-list{display:flex;flex-direction:column;gap:10px;}
+.p-item{
+  display:flex;gap:12px;background:rgba(255,255,255,0.025);
+  padding:13px;border-radius:12px;border:1px solid var(--border);
+  transition:background 0.2s,border-color 0.2s;
+}
+.p-item:hover{background:rgba(255,255,255,0.045);border-color:var(--border-foc);}
+.p-icon{font-size:14px;margin-top:2px;flex-shrink:0;}
+.p-text h4{font-size:13px;color:var(--text-primary);margin-bottom:4px;font-weight:600;}
+.p-text p{font-size:12px;color:var(--text-muted);line-height:1.65;}
+
+/* ─── CHART ─── */
+.chart-wrap{
+  /* Flexible height: shorter on mobile */
+  height:clamp(200px, 40vw, 260px);
+  position:relative;
+}
+
+/* ─── PHASE BLOCKS ─── */
+.phases-section{display:flex;flex-direction:column;gap:14px;}
+.phase-block{
+  background:rgba(0,0,0,0.2);border:1px solid var(--border);
+  border-radius:14px;padding:16px;position:relative;overflow:hidden;
+}
+.phase-block::before{
+  content:'';position:absolute;top:0;left:0;bottom:0;width:3px;border-radius:4px;
+}
+.phase-block.pa::before{background:linear-gradient(180deg,var(--c-sky),var(--c-rose));}
+.phase-block.pb::before{background:linear-gradient(180deg,var(--c-gold),var(--c-green));}
+.phase-num{font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;font-family:var(--font-ui);color:var(--text-muted);margin-bottom:4px;}
+.phase-title{font-size:14px;font-weight:700;color:var(--text-primary);margin-bottom:8px;font-family:var(--font-d);}
+.phase-date{
+  display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;
+  padding:4px 10px;border-radius:100px;font-size:11px;font-weight:600;font-family:var(--font-ui);
+  background:rgba(255,255,255,0.05);border:1px solid var(--border-foc);
+}
+.phase-items{display:flex;flex-direction:column;gap:10px;}
+.phase-item{display:flex;gap:10px;align-items:flex-start;}
+.pi-icon{
+  width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,0.06);
+  display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;color:var(--text-muted);
+}
+.pi-text h5{font-size:12px;font-weight:600;color:var(--text-primary);margin-bottom:3px;}
+.pi-text p{font-size:11.5px;color:var(--text-muted);line-height:1.65;}
+
+/* ─── VENUES ─── */
+.venues-grid{
+  display:grid;
+  /* 1 col on mobile, 2 cols from 540px */
+  grid-template-columns:1fr;
+  gap:12px;
+}
+@media(min-width:540px){
+  .venues-grid{grid-template-columns:repeat(2,1fr);}
+}
+.venue-card{
+  background:rgba(0,0,0,0.2);border:1px solid var(--border);
+  border-radius:12px;padding:14px;
+  transition:background 0.2s,border-color 0.2s,transform 0.2s;
+}
+.venue-card:hover{background:rgba(255,255,255,0.03);border-color:var(--border-foc);transform:translateY(-2px);}
+.venue-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.venue-name{
+  font-size:13px;font-weight:700;color:var(--text-primary);
+  display:flex;align-items:center;gap:7px;
+  flex:1;word-break:break-word;
+}
+.venue-tag{
+  font-size:9px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
+  padding:3px 9px;border-radius:100px;font-family:var(--font-ui);
+  white-space:nowrap;flex-shrink:0;
+}
+.tg-luxury  {background:rgba(251,191,36,0.1);color:var(--c-gold);border:1px solid rgba(251,191,36,0.25);}
+.tg-minimal {background:rgba(251,113,133,0.1);color:var(--c-rose);border:1px solid rgba(251,113,133,0.25);}
+.tg-boutique{background:rgba(52,211,153,0.1);color:var(--c-green);border:1px solid rgba(52,211,153,0.25);}
+.tg-beach   {background:rgba(56,189,248,0.1);color:var(--c-sky);border:1px solid rgba(56,189,248,0.25);}
+.venue-desc{font-size:11.5px;color:var(--text-muted);line-height:1.65;margin-bottom:10px;}
+.venue-booking{
+  display:flex;align-items:flex-start;gap:8px;
+  background:rgba(255,255,255,0.03);border-radius:8px;padding:9px 10px;
+  border:1px dashed rgba(255,255,255,0.1);
+}
+.venue-booking i{color:var(--c-green);font-size:11px;margin-top:3px;flex-shrink:0;}
+.venue-booking span{font-size:11px;color:var(--text-muted);line-height:1.65;}
+.venue-booking strong{color:var(--text-primary);}
+.venue-booking em{color:var(--c-sky);font-style:normal;}
+
+/* ─── SMART TIP ─── */
+.smart-tip{
+  background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.2);
+  border-radius:14px;padding:16px;margin-top:12px;
+}
+.smart-tip-title{
+  display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;
+  color:var(--c-gold);font-family:var(--font-ui);text-transform:uppercase;
+  letter-spacing:0.06em;margin-bottom:10px;
+  flex-wrap:wrap;
+}
+.smart-tip ol{padding-left:16px;display:flex;flex-direction:column;gap:8px;}
+.smart-tip li{font-size:12px;color:var(--text-muted);line-height:1.65;}
+.smart-tip li strong{color:var(--text-primary);}
+.smart-tip em{color:var(--c-sky);font-style:normal;}
+
+/* ─── RULES SECTION ─── */
+.rules-section{
+  background:rgba(0,0,0,0.28);border:1px dashed var(--border-foc);
+  border-radius:18px;padding:clamp(18px,4vw,28px);text-align:center;
+}
+.rules-title{font-family:var(--font-d);font-size:clamp(18px,4vw,22px);color:var(--text-primary);margin-bottom:6px;}
+.rules-sub{font-size:12px;color:var(--text-muted);margin-bottom:18px;}
+.rules-grid{
+  display:grid;
+  grid-template-columns:1fr; /* stack on mobile */
+  gap:12px;text-align:left;
+}
+@media(min-width:500px){
+  .rules-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));}
+}
+.rule-item{
+  background:rgba(255,255,255,0.03);padding:16px;border-radius:12px;
+  display:flex;gap:12px;border:1px solid var(--border);
+}
+.rule-item i{color:var(--c-green);font-size:15px;padding-top:2px;flex-shrink:0;}
+.rule-item strong{font-size:12px;color:var(--text-primary);display:block;margin-bottom:4px;}
+.rule-item span{font-size:11px;color:var(--text-muted);line-height:1.65;}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.hdr          {animation:fadeUp 0.7s var(--ease) 0.0s both;}
+.top-bar      {animation:fadeUp 0.5s var(--ease) 0.0s both;}
+.selector-card{animation:fadeUp 0.7s var(--ease) 0.1s both;}
+.metrics-row  {animation:fadeUp 0.7s var(--ease) 0.15s both;}
+.main-grid    {animation:fadeUp 0.7s var(--ease) 0.2s both;}
+
+/* ─── MOBILE-SPECIFIC TOUCHES ─── */
+@media(max-width:480px){
+  /* Reduce motion on small devices if preferred */
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;}
+  }
+  /* Ensure nothing overflows horizontally */
+  .card,.venue-card,.gantt-row,.p-item,.phase-block,.rule-item{
+    max-width:100%;
+  }
+  /* Section label text wraps gracefully */
+  .section-label-text{
+    font-size:9px;
+    white-space:normal;
+    text-align:center;
+  }
+  /* Larger base font on very small screens */
+  body{font-size:13px;}
+}
+/* Safe area insets for iPhone notch */
+@supports(padding:max(0px)){
+  body{
+    padding-left:max(var(--page-px), env(safe-area-inset-left));
+    padding-right:max(var(--page-px), env(safe-area-inset-right));
+    padding-bottom:max(60px, env(safe-area-inset-bottom));
+  }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Language Toggle -->
+  <nav class="top-bar">
+    <button class="lang-toggle" id="langBtn" aria-label="Switch language">
+      <i class="fa-solid fa-language" aria-hidden="true"></i>
+      <span class="si">Switch to English</span>
+      <span class="en">සිංහලට මාරු වන්න</span>
+    </button>
+  </nav>
+
+  <!-- Header -->
+  <header class="hdr">
+    <div class="eyebrow-tag"><i class="fa-solid fa-compass" aria-hidden="true"></i>
+      <span class="si">උපායමාර්ගික සැලැස්ම</span>
+      <span class="en">Strategic Alignment Protocol</span>
+    </div>
+    <h1>Sovereign Engagement Matrix</h1>
+    <p class="si">වෛදික, KP සහ කුණ්ඩලිනී ශක්ති විද්‍යාවන් මත පදනම් වූ සුභ මුහුර්ත සැලසුම්කරණය — ශ්‍රී ලංකාවේ ප්‍රථම ජ්‍යෝතිෂ‍-ජීවන ශ්‍රේණිගත ගිවිසුම් සැලසුම්කරු</p>
+    <p class="en">Vedic, KP & Kundalini energy science–based auspicious timing planner — Sri Lanka's first jyotish-aligned engagement strategy dashboard</p>
+  </header>
+
+  <!-- ── FILTER ROW ── -->
+  <section class="selector-card" aria-label="Select milestone">
+    <div class="selector-title">
+      <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+      <span class="si">සුභ මුහුර්තය තෝරන්න</span>
+      <span class="en">Select Auspicious Time Window</span>
+    </div>
+    <div class="btn-group" role="group" aria-label="Date options">
+      <button class="m-btn active" id="btn-m1" onclick="switchMilestone('m1')" aria-pressed="true">
+        <span class="btn-rank">Rank 1</span>
+        <span class="btn-label si"><i class="fa-solid fa-crown" aria-hidden="true"></i> 2027 මැයි 14</span>
+        <span class="btn-label en"><i class="fa-solid fa-crown" aria-hidden="true"></i> May 14, 2027</span>
+      </button>
+      <button class="m-btn" id="btn-m2" onclick="switchMilestone('m2')" aria-pressed="false">
+        <span class="btn-rank">Rank 2</span>
+        <span class="btn-label si"><i class="fa-solid fa-bolt" aria-hidden="true"></i> 2027 අප්‍රේල් 22</span>
+        <span class="btn-label en"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Apr 22, 2027</span>
+      </button>
+      <button class="m-btn" id="btn-m3" onclick="switchMilestone('m3')" aria-pressed="false">
+        <span class="btn-rank">Rank 3</span>
+        <span class="btn-label si"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 2027 පෙබරවාරි 10</span>
+        <span class="btn-label en"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Feb 10, 2027</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ── METRICS ── -->
+  <section class="metrics-row" aria-label="Key metrics">
+    <div class="metric-box">
+      <div class="metric-val" id="m-date">2027 මැයි 14</div>
+      <div class="metric-lbl si">ගිවිස ගන්නා දිනය</div>
+      <div class="metric-lbl en">Engagement Date</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-val" id="m-time">09:55 AM</div>
+      <div class="metric-lbl si">සුභම මුහුර්තය</div>
+      <div class="metric-lbl en">Auspicious Time</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-val" id="m-guests">20 – 25</div>
+      <div class="metric-lbl si">සහභාගිවන්නන්</div>
+      <div class="metric-lbl en">Guest Count</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-val" id="m-color" style="color:var(--c-gold)">Cream / Gold</div>
+      <div class="metric-lbl si">ඇඳුම් වර්ණ</div>
+      <div class="metric-lbl en">Attire Palette</div>
+    </div>
+  </section>
+
+  <!-- ── DYNAMIC SECTION LABEL ── -->
+  <div class="section-label" aria-hidden="true">
+    <div class="section-label-line"></div>
+    <div class="section-label-text">
+      <i class="fa-solid fa-chart-line"></i>
+      <span class="si">කාලය-නිශ්චිත සැලසුම</span>
+      <span class="en">Time-Specific Planning</span>
+    </div>
+    <div class="section-label-line"></div>
+  </div>
+
+  <!-- ── MAIN GRID ── -->
+  <div class="main-grid">
+
+    <!-- LEFT COL -->
+    <div style="display:flex;flex-direction:column;gap:20px;min-width:0;">
+
+      <!-- Gantt -->
+      <div class="card" id="gantt-card">
+        <div class="card-title">
+          <i class="fa-solid fa-chart-gantt" aria-hidden="true"></i>
+          <span class="si">සූදානම් වීමේ කාලරාමුව</span>
+          <span class="en">Preparation Timeline</span>
+        </div>
+        <div class="gantt-container" id="gantt-container"></div>
+      </div>
+
+      <!-- Budget Chart -->
+      <div class="card">
+        <div class="card-title">
+          <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+          <span class="si">අයවැය සිදු කිරීමේ උපායමාර්ගය</span>
+          <span class="en">Budget Allocation Strategy</span>
+        </div>
+        <div class="chart-wrap"><canvas id="budgetChart"></canvas></div>
+      </div>
+
+      <!-- Phase Blocks — only for m3 -->
+      <div class="card" id="phases-card" style="display:none;--card-accent:var(--c-rose);">
+        <div class="card-title">
+          <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+          <span class="si">ද්වි-අදියර සැලැස්ම</span>
+          <span class="en">Two-Phase Execution Plan</span>
+        </div>
+        <div class="phases-section">
+          <div class="phase-block pa">
+            <div class="phase-num si">අදියර 2 · පියවර 1</div>
+            <div class="phase-num en">Phase 2 · Step 1</div>
+            <div class="phase-title si">නීත්‍යානුකූල අත්සන් කිරීම — The Legal Shield</div>
+            <div class="phase-title en">The Legal Shield — Civil Registration</div>
+            <div class="phase-date" style="color:var(--c-sky);border-color:rgba(56,189,248,0.3);background:rgba(56,189,248,0.08);">
+              <i class="fa-solid fa-signature" aria-hidden="true"></i>
+              <span class="si">පෙබරවාරි 10, 2027</span>
+              <span class="en">February 10, 2027</span>
+            </div>
+            <div class="phase-items">
+              <div class="phase-item">
+                <div class="pi-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
+                <div class="pi-text">
+                  <h5 class="si">කඩදාසි විවාහය (Document Protocol)</h5>
+                  <h5 class="en">The Document Protocol</h5>
+                  <p class="si">මෙය හුදෙක් නීත්‍යානුකූල ලියවිල්ලක් පමණි. ඇය නිල වශයෙන් බිරිඳ බවට පත්වන අතර, පවුලේ පීඩනයට එරෙහිව නිශ්ශබ්ද පවුරක් ඉදිවේ.</p>
+                  <p class="en">A purely legal procedure — erects a boundary against family pressure while starting the aging clock on the marriage certificate needed for visa processing.</p>
+                </div>
+              </div>
+              <div class="phase-item">
+                <div class="pi-icon"><i class="fa-solid fa-shirt" aria-hidden="true"></i></div>
+                <div class="pi-text">
+                  <h5 class="si">අවමවාදී ප්‍රවේශය (Minimalist Execution)</h5>
+                  <h5 class="en">Minimalist Execution</h5>
+                  <p class="si">රෙජිස්ට්‍රාර් කාර්යාලයේදී විනාඩි 30කින් නිමකරන්න. Soft Rose හෝ Sky Blue සරල ඇඳුමක් ප්‍රමාණවත්.</p>
+                  <p class="en">Complete in 30 mins at the Registrar's office. Soft Rose or Sky Blue attire only. Save all remaining funds for Visa Show Money or Sovereign Watches.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="phase-block pb">
+            <div class="phase-num si">අදියර 2 · පියවර 2</div>
+            <div class="phase-num en">Phase 2 · Step 2</div>
+            <div class="phase-title si">මහා ආධ්‍යාත්මික බැඳීම — The Grand Release</div>
+            <div class="phase-title en">The Grand Release — Spiritual Ceremony</div>
+            <div class="phase-date" style="color:var(--c-gold);border-color:rgba(251,191,36,0.3);background:rgba(251,191,36,0.08);">
+              <i class="fa-solid fa-dove" aria-hidden="true"></i>
+              <span class="si">ජූනි 03, 2027 න් පසු</span>
+              <span class="en">Post June 03, 2027</span>
+            </div>
+            <div class="phase-items">
+              <div class="phase-item">
+                <div class="pi-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></div>
+                <div class="pi-text">
+                  <h5 class="si">දෝෂ දුරුවීම (Astrological Clearance)</h5>
+                  <h5 class="en">Astrological Clearance</h5>
+                  <p class="si">සෙනසුරුගෙන් පූර්ණ නිදහස ලැබෙන්නේ ජූනි 03 න් පසුවය. සැබෑ මුදු මාරු කිරීම ඉන් පසුව කළ යුතුය.</p>
+                  <p class="en">The Saturn dosha fully dissipates after June 3rd. Ring exchange and all spiritual rituals must occur in this friction-free window.</p>
+                </div>
+              </div>
+              <div class="phase-item">
+                <div class="pi-icon"><i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i></div>
+                <div class="pi-text">
+                  <h5 class="si">උත්සවය සහ වර්ණ</h5>
+                  <h5 class="en">Ceremony & Aesthetics</h5>
+                  <p class="si">සමීපතමයන් 50–70 කට ආරාධනා කරන්න. Cream + Champagne Gold — සිකුරු හා බ්‍රහස්පතිගේ ශක්තිය ලබා ගැනීමට.</p>
+                  <p class="en">Invite 50–70 close guests. Use Cream + Champagne Gold to attract Venus and Jupiter frequencies.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COL -->
+    <div style="display:flex;flex-direction:column;gap:20px;min-width:0;">
+
+      <!-- Strategic Protocols -->
+      <div class="card" id="protocol-card">
+        <div class="card-title">
+          <i class="fa-solid fa-handshake-angle" aria-hidden="true"></i>
+          <span class="si">ක්‍රියාත්මක වීමේ නීති මාලාව</span>
+          <span class="en">Strategic Protocols</span>
+        </div>
+        <div class="protocol-list" id="protocol-list"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── VENUES SECTION LABEL ── -->
+  <div class="section-label" aria-hidden="true">
+    <div class="section-label-line"></div>
+    <div class="section-label-text">
+      <i class="fa-solid fa-location-dot"></i>
+      <span class="si">ස්ථාන රෙකමදාරු</span>
+      <span class="en">Venue Recommendations</span>
+    </div>
+    <div class="section-label-line"></div>
+  </div>
+
+  <!-- ── VENUES ── -->
+  <div class="card" style="--card-accent:var(--c-gold);">
+    <div class="card-title">
+      <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+      <span class="si">නිර්දේශිත ස්ථාන — Colombo · Gampaha · Panadura</span>
+      <span class="en">Recommended Venues — Colombo · Gampaha · Panadura Triangle</span>
+    </div>
+
+    <div class="venues-grid">
+      <div class="venue-card">
+        <div class="venue-header">
+          <div class="venue-name"><i class="fa-solid fa-building" style="color:var(--c-gold);font-size:12px;" aria-hidden="true"></i> Lake Lodge — Colombo</div>
+          <span class="venue-tag tg-luxury">Luxury</span>
+        </div>
+        <div class="venue-desc si">ශ්‍රී ලංකාවේ Luxury intimate weddings සහ High-end photoshoots සඳහා ඉතා ප්‍රසිද්ධ ස්ථානයකි. Garden suites සහ Private dining areas ඡායාරූප ශිල්පීන් නිරන්තරයෙන් භාවිතා කරයි.</div>
+        <div class="venue-desc en">Sri Lanka's go-to luxury intimate wedding and high-end shoot venue. Garden suites and private dining areas are constantly used by top photographers for intimate registration shoots.</div>
+        <div class="venue-booking">
+          <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+          <span class="si"><strong>Booking:</strong> Reservations අංශයට කෙලින්ම කතා කර <em>"Private dining table for 10"</em> ලෙස ඉල්ලන්න.</span>
+          <span class="en"><strong>Booking:</strong> Call Reservations directly and request a <em>"Private dining table for 10."</em> Confirm with an advance payment.</span>
+        </div>
+      </div>
+
+      <div class="venue-card">
+        <div class="venue-header">
+          <div class="venue-name"><i class="fa-solid fa-mug-hot" style="color:var(--c-rose);font-size:12px;" aria-hidden="true"></i> Cafe Kumbuk — Colombo</div>
+          <span class="venue-tag tg-minimal">Minimalist</span>
+        </div>
+        <div class="venue-desc si">කොළඹ නගරයේ ඉතා ජනප්‍රිය Minimalist ස්ථානයකි. Family gatherings සහ Intimate engagements සඳහා නිතරම vip ලෙස සලකනු ලැබේ.</div>
+        <div class="venue-desc en">Colombo's most-loved minimalist cafe — consistently booked for family gatherings and intimate engagements. Top choice among photographers for candid, natural-light shoots.</div>
+        <div class="venue-booking">
+          <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+          <span class="si"><strong>Booking:</strong> සති 2කට කලින් කළමනාකාරිත්වය අමතා <em>"Small family brunch table"</em> ලෙස ඉල්ලන්න.</span>
+          <span class="en"><strong>Booking:</strong> Call management at least 2 weeks ahead and request a <em>"Small family brunch table."</em></span>
+        </div>
+      </div>
+
+      <div class="venue-card">
+        <div class="venue-header">
+          <div class="venue-name"><i class="fa-solid fa-house-chimney" style="color:var(--c-green);font-size:12px;" aria-hidden="true"></i> Villa Raha</div>
+          <span class="venue-tag tg-boutique">Boutique</span>
+        </div>
+        <div class="venue-desc si">Boutique suites සහ ආකර්ශනීය නිර්මාණ Pre-wedding / Getting-ready shoots සඳහා නිරන්තරයෙන් යොදා ගැනේ. Colombo / Dehiwala ප්‍රදේශය හරහා ළඟ ස්ථානයකි.</div>
+        <div class="venue-desc en">Boutique suites with stunning interiors — constantly used for pre-wedding and getting-ready shoots. Centrally located in the Nugegoda/Colombo/Dehiwala corridor.</div>
+        <div class="venue-booking">
+          <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+          <span class="si"><strong>Booking:</strong> Instagram හෝ WhatsApp message මගින් direct ලෙස වෙන් කරගත හැකිය.</span>
+          <span class="en"><strong>Booking:</strong> Message directly via Instagram or WhatsApp to reserve your date and time.</span>
+        </div>
+      </div>
+
+      <div class="venue-card">
+        <div class="venue-header">
+          <div class="venue-name"><i class="fa-solid fa-water" style="color:var(--c-sky);font-size:12px;" aria-hidden="true"></i> Sugar Beach — Galkissa</div>
+          <span class="venue-tag tg-beach">Beachfront</span>
+        </div>
+        <div class="venue-desc si">ගල්කිස්ස වෙරළ තීරයේ Beachfront engagement සහ Proposal shoots සඳහා ස්ථිරව ජනප්‍රිය ස්ථානයකි. Panadura පාර්ශවයට ඉතා ළඟය.</div>
+        <div class="venue-desc en">Galkissa beachfront — firmly established as a top choice for beachfront engagement and proposal shoots. Very close to Panadura, making travel effortless.</div>
+        <div class="venue-booking">
+          <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+          <span class="si"><strong>Booking:</strong> ආයතනය සෘජුවම අමතා <em>"Beachfront table for 10"</em> ලෙස — වෙරළට මුහුණලා ඇති මේසයක් ඉල්ලන්න.</span>
+          <span class="en"><strong>Booking:</strong> Call directly and request a <em>"Beachfront table for 10"</em> — specify a sea-facing table.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Smart Booking Tip -->
+    <div class="smart-tip">
+      <div class="smart-tip-title">
+        <i class="fa-solid fa-lightbulb" aria-hidden="true"></i>
+        <span class="si">Smart Booking Strategy — Budget ඉතිරි කරගැනීමේ උපක්‍රමය</span>
+        <span class="en">Smart Booking Strategy — Save Money Every Time</span>
+      </div>
+      <ol>
+        <li>
+          <strong class="si">රන් නීතිය:</strong><strong class="en">Golden Rule:</strong>
+          <span class="si"> "Wedding Registration" හෝ "Engagement" ලෙස කිසිසේත් නොකියන්න.</span>
+          <span class="en"> Never say "Wedding Registration" or "Engagement" to the venue. Doing so risks an extra "Event Fee" being added.</span>
+        </li>
+        <li>
+          <strong class="si">නිවැරදි ඉල්ලීම:</strong><strong class="en">The Pitch:</strong>
+          <em> "I would like to reserve a table for 10 people for a private family lunch/brunch. We will also have a professional photographer taking a few family portraits at the table."</em>
+        </li>
+        <li>
+          <strong class="si">ඡායාරූප උපදෙස:</strong><strong class="en">Photography Instructions:</strong>
+          <span class="si"> Flash / Umbrella strobes ගෙන ඒමට අවශ්‍ය නැති බව Photographer ට දන්වන්න — Natural light candid shots පමණි.</span>
+          <span class="en"> Tell the photographer to skip flash/umbrella strobes — natural light candid shots only. Heavy gear signals a large event to staff, who may add surcharges.</span>
+        </li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ── RESOURCE RULES ── -->
+  <section class="rules-section" aria-label="Resource allocation rules">
+    <div class="rules-title si">පිරිවැය කළමනාකරණය සහ ව්‍යුහය</div>
+    <div class="rules-title en">Resource Allocation & Execution Rules</div>
+    <div class="rules-sub si">ව්‍යාපාරයක් ගොඩනගනවා සේම ඉතා පිළිවෙලට සිදු කළ යුතුය</div>
+    <div class="rules-sub en">Apply minimalist life-design principles to maximise long-term goals</div>
+    <div class="rules-grid" id="rules-grid"></div>
+  </section>
+
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   DATA MODEL
+═══════════════════════════════════════════ */
+const data = {
+  m1: {
+    date:"2027 මැයි 14", dateEn:"May 14, 2027",
+    time:"09:55 AM", guests:"20 – 25",
+    color:"Cream / Gold", colorHex:"#fbbf24",
+    gantt:[
+      {label:"දෙමාපිය මුල් හමුව",       labelEn:"Initial Parents Meeting",    w:"30%",l:"0%",  t:"2026 නොවැ"},
+      {label:"Boutique ස්ථානය තේරීම",    labelEn:"Boutique Venue Selection",   w:"25%",l:"30%", t:"2027 ජන"},
+      {label:"මූල්‍ය / ඇඳුම් සූදානම",   labelEn:"Finance & Attire Prep",      w:"25%",l:"55%", t:"2027 මාර්"},
+      {label:"නිල විවාහ ගිවිස ගැනීම",   labelEn:"Official Engagement",        w:"15%",l:"85%", t:"මැයි 14"}
+    ],
+    protocols:[
+      {icon:"fa-gavel",      c:"#fbbf24",
+       title:"විනාඩි 45 නිවස තුළ නීතිය", titleEn:"The 45-Minute House Protocol",
+       desc:"කාවින්ද්‍යාගේ නිවසේ පීඩනය අඩු කරගැනීමට ඔබ හා ඔබේ දෙමාපියන් පමණක් ගොස් විනාඩි 45 ක නිරවුල් සාකච්ඡාවක් කරන්න.",
+       descEn:"Go to Kavindya's home with only your parents. Hold a clean 45-minute discussion to neutralise family pressure — no extended relatives."},
+      {icon:"fa-users",      c:"#38bdf8",
+       title:"සාමාජික සීමාව (Core Aura)", titleEn:"Guest Cap — Core Aura",
+       desc:"දෙපාර්ශවයෙන්ම 10-12 බැගින් පමණ. Rahu clashes ශූන්‍ය.",
+       descEn:"Cap at 10–12 per side. Eliminates Rahu energy clashes caused by extended relative gossip."},
+      {icon:"fa-sack-dollar",c:"#34d399",
+       title:"මූල්‍ය නැවත ආයෝජනය", titleEn:"Capital Re-investment",
+       desc:"Private Garden තෝරාගෙන ඉතිරිවන 50% Sovereign Watches / NovaMart ව්‍යාපාරයට.",
+       descEn:"Choose a Private Garden over a hotel; redirect the 50% savings to Sovereign Watches or NovaMart."}
+    ],
+    budget:[40,20,15,25],
+    rules:[
+      {title:"ව්‍යාපාරික ආයෝජනය", titleEn:"Business Investment",   text:"ස්ථාන ඉතිරිව සිටීමෙන් NovaMart / Sovereign Watches කෙරෙහි.", textEn:"Savings from a minimal venue feed directly into NovaMart or Sovereign Watches."},
+      {title:"Core Aura ආරක්ෂාව", titleEn:"Core Aura Protection", text:"10-12 දෙනෙකු. Rahu Zero. සිද්ධ කිරීමේ ශක්‍යතාව 95%.",     textEn:"10–12 guests only. Zero Rahu clashes. 95% smooth-execution probability."}
+    ],
+    showPhases: false
+  },
+  m2: {
+    date:"2027 අප්‍රේල් 22", dateEn:"Apr 22, 2027",
+    time:"08:38 AM", guests:"15 – 20",
+    color:"White / Light Yellow", colorHex:"#facc15",
+    gantt:[
+      {label:"දෙමාපිය මුල් හමුව",     labelEn:"Initial Parents Meeting",    w:"25%",l:"0%",  t:"2026 දෙසැ"},
+      {label:"ස්ථානය සහ ආහාර",         labelEn:"Venue & Menu Planning",      w:"30%",l:"25%", t:"2027 පෙබ"},
+      {label:"ආරාධනා ස්ථාවර කිරීම",   labelEn:"Guest List Finalised",       w:"25%",l:"55%", t:"2027 මාර්"},
+      {label:"නිල විවාහ ගිවිස ගැනීම", labelEn:"Official Engagement",        w:"15%",l:"80%", t:"අප්‍රේල් 22"}
+    ],
+    protocols:[
+      {icon:"fa-star",    c:"#facc15",
+       title:"බ්‍රහස්පතිගේ උච්ච ආරක්ෂාව", titleEn:"Jupiter's Peak Protection",
+       desc:"ගුරු ග්‍රහයා බලවත් බැවින් දෙමාපියන්ගේ විවේචනවලට සන්සුන්ව සිටින්න. ඔවුන්ගේ කෝපය ස්වයංක්‍රීයව නිවී යයි.",
+       descEn:"Jupiter is at peak power on this day. Stay calm against parental criticism — their resistance will dissolve automatically."},
+      {icon:"fa-utensils",c:"#34d399",
+       title:"ආහාර පාලන උපායමාර්ගය", titleEn:"Food & Cost Strategy",
+       desc:"Buffet වෙනුවට High-tea හෝ Premium Finger Food Boutique Cafe එකකින් — පිරිවැය ශීඝ්‍රයෙන් සීමා කළ හැකිය.",
+       descEn:"Replace a full buffet with a high-tea or premium finger-food menu from a boutique cafe — dramatically cuts costs without sacrificing elegance."}
+    ],
+    budget:[35,25,15,25],
+    rules:[
+      {title:"ශුන්‍ය නාස්තිය",  titleEn:"Zero Waste",        text:"Buffet ඉවත් කිරීමෙන් ඉතිරිවන Visa accounts / ව්‍යාපාරිකව.",  textEn:"Savings from dropping the buffet go straight to Visa accounts or business ventures."},
+      {title:"ගුරු ශක්තිය",    titleEn:"Jupiter Frequency", text:"Jupiter peak — ගිවිසුමේ දිගු කාලීන ආරක්ෂාව ලැබේ.",            textEn:"Jupiter at peak ensures long-term karmic protection for the union."}
+    ],
+    showPhases: false
+  },
+  m3: {
+    date:"2027 පෙබරවාරි 10", dateEn:"Feb 10, 2027",
+    time:"10:25 AM", guests:"10 – 12",
+    color:"Soft Rose / Sky Blue", colorHex:"#fb7185",
+    gantt:[
+      {label:"Phase 1 · දෙමාපිය හදිසි හමුව",   labelEn:"Phase 1 · Emergency Parent Sync",  w:"20%",l:"0%",  t:"අගෝ 2026"},
+      {label:"Private Venue වෙන් කිරීම",        labelEn:"Private Venue Reservation",        w:"30%",l:"20%", t:"නොවැ/දෙසැ"},
+      {label:"ඇඳුම් සහ ආභරණ නිම කිරීම",       labelEn:"Attire & Jewellery Finalised",     w:"30%",l:"50%", t:"2026 දෙසැ"},
+      {label:"නීත්‍යානුකූල ලියාපදිංචිය",       labelEn:"Civil Registration",               w:"20%",l:"80%", t:"පෙබ 10"}
+    ],
+    protocols:[
+      {icon:"fa-comments",      c:"#38bdf8",
+       title:"Phase 1 · දෙමාපිය Strategy Sync", titleEn:"Phase 1 · Parent Strategy Sync (Aug 2026)",
+       desc:"දෝෂ Climax (සැප්-ඔක්) ට පෙර — Kavindya ගේ මව, පිය, Hashini පමණ. \"Visa Strategy\" ලෙස frame කරන්න.",
+       descEn:"Before the dosha climax (Sep–Oct) — limited to her Mother, Father, Hashini only. Frame it as a Visa Strategy: 'We need an aged marriage certificate for immigration.'"},
+      {icon:"fa-shield-halved", c:"#fb7185",
+       title:"හදිසි පවුල් පවුර (Feb 10)", titleEn:"Emergency Family Shield (Feb 10)",
+       desc:"ශනි ඒරාෂ්ටකය අවසන් වීමට පෙර ආරක්ෂක ක්‍රමය — නෑදෑයින් නොකියා Strictly Confidential ලෙස දෙමාපියන් 4 දෙනා සිදු කරන්න.",
+       descEn:"Protective action before Saturn Ashtama ends — execute strictly confidentially with only 4 parents. No extended relatives. No announcements."},
+      {icon:"fa-leaf",          c:"#34d399",
+       title:"අවම පිරිවැය — උපරිම රැකවරණය", titleEn:"Minimal Cost — Maximum Protection",
+       desc:"Decoration / Catering / Jewelry Show-off නොකරන්න. Budget 100% ඉතිරි — Visa Show Money + Sovereign Watches.",
+       descEn:"Zero decorations, catering, or jewelry showcase. Save 100% of budget for Visa Show Money + Sovereign Watches. Play Maha Mrityunjaya mantra softly in the background."}
+    ],
+    budget:[50,15,10,25],
+    rules:[
+      {title:"ශුන්‍ය නාස්තිය",          titleEn:"Zero Waste",          text:"Minimal Registration ඉතිරි සම්පූර්ණ මුදල් Visa accounts / Sovereign Watches.", textEn:"Every rupee saved from the minimal registration goes to Visa accounts or Sovereign Watches."},
+      {title:"ගැටුම් මගහැරීම",          titleEn:"Friction Avoidance", text:"දෝෂ කාලය (සැප්-ඔක් 2026) පැන යාමෙන් දැවැන්ත පවුල් ගැටුම් mathematically avoid.", textEn:"Skipping the dosha peak (Sep–Oct 2026) mathematically eliminates catastrophic family conflict."}
+    ],
+    showPhases: true
+  }
+};
+
+/* ═══════════════════════════════════════════
+   RENDER ENGINE
+═══════════════════════════════════════════ */
+let chart = null;
+let currentLang = 'si';
+let activeKey = 'm1';
+
+function t(obj, key) {
+  return currentLang === 'en' && obj[key+'En'] ? obj[key+'En'] : obj[key];
+}
+
+function renderDashboard(key) {
+  const d = data[key];
+
+  // Metrics
+  document.getElementById('m-date').textContent   = currentLang==='en' ? d.dateEn : d.date;
+  document.getElementById('m-time').textContent   = d.time;
+  document.getElementById('m-guests').textContent = d.guests;
+  const cEl = document.getElementById('m-color');
+  cEl.textContent = d.color.split(' / ')[0];
+  cEl.style.color = d.colorHex;
+
+  // Gantt
+  const gc = document.getElementById('gantt-container');
+  gc.innerHTML = d.gantt.map(r=>`
+    <div class="gantt-row">
+      <div class="gantt-label">${currentLang==='en'?r.labelEn:r.label}</div>
+      <div class="gantt-bar-wrapper">
+        <div class="gantt-bar" style="width:${r.w};left:${r.l};background:linear-gradient(90deg,${d.colorHex},var(--c-green));">
+          <span>${r.t}</span>
+        </div>
+      </div>
+    </div>`).join('');
+
+  // Protocols
+  const pl = document.getElementById('protocol-list');
+  pl.innerHTML = d.protocols.map(p=>`
+    <div class="p-item">
+      <div class="p-icon" style="color:${p.c}"><i class="fa-solid ${p.icon}" aria-hidden="true"></i></div>
+      <div class="p-text">
+        <h4>${currentLang==='en'?p.titleEn:p.title}</h4>
+        <p>${currentLang==='en'?p.descEn:p.desc}</p>
+      </div>
+    </div>`).join('');
+
+  // Rules
+  const rg = document.getElementById('rules-grid');
+  rg.innerHTML = d.rules.map(r=>`
+    <div class="rule-item">
+      <i class="fa-regular fa-circle-check" aria-hidden="true"></i>
+      <div>
+        <strong>${currentLang==='en'?r.titleEn:r.title}</strong>
+        <span>${currentLang==='en'?r.textEn:r.text}</span>
+      </div>
+    </div>`).join('');
+
+  // Phases card (m3 only)
+  document.getElementById('phases-card').style.display = d.showPhases ? 'block' : 'none';
+
+  // Chart — use smaller legend font on mobile
+  if(chart) chart.destroy();
+  const isMobile = window.innerWidth < 480;
+  const ctx = document.getElementById('budgetChart').getContext('2d');
+  chart = new Chart(ctx,{
+    type:'doughnut',
+    data:{
+      labels: currentLang==='en'
+        ? ['Future Business','Venue & Food','Attire','Gold & Rings']
+        : ['ව්‍යාපාරික ආයෝජන','ස්ථානය / ආහාර','ඇඳුම් පැළඳුම්','රන් ආභරණ'],
+      datasets:[{
+        data:d.budget,
+        backgroundColor:[d.colorHex,'#38bdf8','#a78bfa','#34d399'],
+        borderWidth:2, borderColor:'#0d1421'
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{
+          position: isMobile ? 'bottom' : 'right',
+          labels:{
+            color:'#f8fafc',
+            font:{
+              family:"'Inter',sans-serif",
+              size: isMobile ? 10 : 11
+            },
+            padding: isMobile ? 10 : 14,
+            boxWidth: isMobile ? 10 : 14
+          }
+        }
+      }
+    }
+  });
+}
+
+function switchMilestone(key) {
+  activeKey = key;
+  document.querySelectorAll('.m-btn').forEach(b=>{
+    b.classList.remove('active');
+    b.setAttribute('aria-pressed','false');
+  });
+  const btn = document.getElementById('btn-'+key);
+  btn.classList.add('active');
+  btn.setAttribute('aria-pressed','true');
+  renderDashboard(key);
+}
+
+/* ═══ LANGUAGE TOGGLE ═══ */
+document.getElementById('langBtn').addEventListener('click',()=>{
+  currentLang = currentLang==='si'?'en':'si';
+  document.documentElement.setAttribute('data-lang', currentLang);
+  renderDashboard(activeKey);
+});
+
+/* ═══ RESIZE HANDLER — re-render chart legend position ═══ */
+let resizeTimer;
+window.addEventListener('resize',()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(()=>renderDashboard(activeKey), 250);
+});
+
+window.onload = ()=>{ renderDashboard('m1'); };
+</script>
+</body>
+</html>
